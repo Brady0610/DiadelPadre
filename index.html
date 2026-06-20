@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Álbum Virtual - Dad's Tastes</title>
+    <link rel="stylesheet" href="css/styles.css?v=3">
+   <style>
+        /* Estilos para la ventana flotante (Modal de Biografía) */
+        .bio-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.75);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .bio-modal.show {
+            display: flex;
+            opacity: 1;
+        }
+        .bio-content {
+            background-color: #ffffff;
+            color: #333333;
+            padding: 25px;
+            border-radius: 15px;
+            max-width: 400px;
+            width: 85%;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transform: scale(0.7);
+            transition: transform 0.3s ease;
+            position: relative;
+            border: 4px solid #002244;
+        }
+        .bio-modal.show .bio-content {
+            transform: scale(1);
+        }
+        .bio-content h3 {
+            margin-top: 0;
+            color: #002244;
+            font-size: 1.5rem;
+        }
+        .bio-content p {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        .close-bio-btn {
+            background-color: #002244;
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        .close-bio-btn:hover {
+            background-color: #004488;
+        }
+        .sticker-slot[data-bio] {
+            cursor: pointer;
+        }
+
+        /* Botón sutil de control de música */
+        .music-control {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 2000;
+            background-color: rgba(0, 34, 68, 0.85);
+            color: white;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        /* Contenedor principal de la estructura */
+        .viewport-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 5px;
+        }
+
+        /* ==========================================================================
+           CORRECCIÓN COMPLETA DE CUADRÍCULA PARA TODAS LAS FIGURITAS EN MÓVIL
+           ========================================================================== */
+        @media (max-width: 850px) {
+            .book-page-set.active-set {
+                display: block !important;
+                width: 100% !important;
+            }
+
+            .book-container {
+                width: 95% !important;
+                max-width: 420px !important;
+                margin: 0 auto !important;
+                box-shadow: 0 6px 20px rgba(0,0,0,0.3) !important;
+                padding: 20px 15px !important;
+                box-sizing: border-box !important;
+            }
+
+            .page {
+                display: none;
+                width: 100% !important;
+                padding: 5px !important;
+                box-sizing: border-box !important;
+            }
+
+            .page.mobile-active {
+                display: block !important;
+            }
+
+            /* FORZAR LA CUADRÍCULA PERFECTA DE 2 COLUMNAS EN TODO MOMENTO */
+            .stickers-grid {
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr) !important; 
+                gap: 15px 12px !important; /* Espaciado limpio entre filas y columnas */
+                justify-items: center !important;
+                align-items: center !important;
+                width: 100% !important;
+            }
+
+            /* CONTROL DE PROPORCIÓN PARA FIGURITAS VERTICALES RECTANGULARES (TODAS) */
+            .sticker-slot {
+                width: 125px !important;  /* Ancho fijo ideal para que entren 2 por fila cómodamente */
+                height: 165px !important; /* Alto proporcional para que se vean verticales normales */
+                box-sizing: border-box !important;
+            }
+
+            /* CONTROL DE PROPORCIÓN PARA FIGURITAS HORIZONTALES (EJ: FOTO 23) */
+            .sticker-slot.horizontal {
+                width: 135px !important;
+                height: 105px !important; /* Más anchas que altas */
+            }
+            
+            /* ASEGURAR QUE LAS FOTOS INTERNAS SE ADAPTEN SIN ESTIRARSE */
+            .sticker-photo {
+                width: 100% !important;
+                height: 100% !important;
+                object-fit: cover !important; /* Evita que la imagen se deforme dentro del recuadro */
+                border-radius: 8px !important;
+            }
+
+            /* LA ÚLTIMA FIGURITA SE CENTRA EN LA FILA FINAL */
+            .sticker-slot:last-child {
+                grid-column: span 2 !important; 
+            }
+
+            /* Contenedor de botones inferiores */
+            .controls-container {
+                width: 95% !important;
+                max-width: 420px !important;
+                margin: 15px auto 0 auto !important;
+                display: flex !important;
+                justify-content: space-between !important;
+                align-items: center !important;
+                gap: 6px !important;
+            }
+
+            .nav-btn, .action-btn {
+                font-size: 0.85rem !important;
+                padding: 12px 6px !important;
+                white-space: normal !important;
+                border-radius: 8px !important;
+            }
+
+            .action-btn {
+                flex: 1.4 !important;
+            }
+
+            .music-control {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+                top: 10px;
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" src="img/musica.mp3" loop></audio>
+    <button class="music-control" id="music-toggle-btn">🎵</button>
+
+    <div class="book-container cover-active" id="album-book">
+        
+        <div class="album-cover" id="album-cover">
+
+            <h1>DAD'S TASTES</h1>
+            <p>Colección Oficial del Mejor Papá del Mundo</p>
+            <div class="cover-hint">Haz clic en "Siguiente" para abrir el álbum 👇</div>
+        </div>
+
+        <div class="book-page-set">
+            <div class="page">
+                <h2> Primeros Pasos</h2>
+                <div class="stickers-grid">
+                    <div class="sticker-slot" data-sticker="img/foto1.jpeg"><div class="sticker-placeholder">1</div></div>
+                    <div class="sticker-slot horizontal" data-sticker="img/foto2.jpeg"><div class="sticker-placeholder">2</div></div>
+                    <div class="sticker-slot" data-sticker="img/foto3.jpeg"><div class="sticker-placeholder">3</div></div>
+                    <div class="sticker-slot" data-sticker="img/foto4.jpeg"><div class="sticker-placeholder">4</div></div>
+                    <div class="sticker-slot grande" data-sticker="img/foto5.jpeg"><div class="sticker-placeholder">5 ⭐</div></div>
+                </div>
+            </div>
+            <div class="page">
+                <h2>Recuerdos Felices</h2>
+                <div class="stickers-grid">
+                    <div class="sticker-slot" data-sticker="img/foto6.jpeg"><div class="sticker-placeholder">6</div></div>
+                    <div class="sticker-slot horizontal" data-sticker="img/foto7.jpeg"><div class="sticker-placeholder">7</div></div>
+                    <div class="sticker-slot" data-sticker="img/foto8.jpeg"><div class="sticker-placeholder">8</div></div>
+                    <div class="sticker-slot grande" data-sticker="img/foto9.jpeg"><div class="sticker-placeholder">9 ⭐</div></div>
+                    <div class="sticker-slot" data-sticker="img/foto10.jpeg"><div class="sticker-placeholder">10</div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="book-page-set">
+            <div class="page">
+                <h2> La Alegria de la Casa</h2>
+                <div class="stickers-grid">
+                    <div class="sticker-slot" data-sticker="img/foto11.jpeg"><div class="sticker-placeholder">11</div></div>
+                    <div class="sticker-slot" data-sticker="img/foto12.jpeg"><div class="sticker-placeholder">12</div></div>
+                    <div class="sticker-slot horizontal" data-sticker="img/foto13.jpeg"><div class="sticker-placeholder">13</div></div>
+                    <div class="sticker-slot horizontal" data-sticker="img/foto14.jpeg"><div class="sticker-placeholder">14</div></div>
+                    <div class="sticker-slot grande" data-sticker="img/foto15.jpeg"><div class="sticker-placeholder">15 ⭐</div></div>
+                </div>
+            </div>
+            <div class="page">
+                <h2> Viajes y Recuerdos</h2>
+                <div class="stickers-grid">
+                    <div class="sticker-slot horizontal" data-sticker="img/foto16.jpeg"><div class="sticker-placeholder">16</div></div>
+                    <div class="sticker-slot" data-sticker="img/foto17.jpeg"><div class="sticker-placeholder">17</div></div>
+                    <div class="sticker-slot grande" data-sticker="img/foto18.jpeg"><div class="sticker-placeholder">18 ⭐</div></div>
+                    <div class="sticker-slot horizontal" data-sticker="img/foto19.jpeg"><div class="sticker-placeholder">19</div></div>
+                    <div class="sticker-slot" data-sticker="img/foto20.jpeg"><div class="sticker-placeholder">20</div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="book-page-set">
+            <div class="page">
+                <h2> Tus Hijos</h2>
+                <div class="stickers-grid">
+                    <div class="sticker-slot" data-sticker="img/foto21.jpeg"><div class="sticker-placeholder">21</div></div>
+                    <div class="sticker-slot grande" data-sticker="img/foto22.jpeg" data-name="IKER" data-bio="Tu amigo fiel que siempre te recibe en la casa moviendo la poca cola que tiene.">
+                        <div class="sticker-placeholder">22 ⭐</div>
+                    </div>
+                    <div class="sticker-slot horizontal" data-sticker="img/foto23.jpeg"><div class="sticker-placeholder">23</div></div>
+                    <div class="sticker-slot" data-sticker="img/foto24.jpeg" data-name="GIANELLA" data-bio="La engreída de la casa, siempre llena de alegría, ocurrencias y dándote los mejores abrazos del mundo.">
+                        <div class="sticker-placeholder">24 👧</div>
+                    </div>
+                    <div class="sticker-slot" data-sticker="img/foto25.jpeg" data-name="BRADY" data-bio="Tu primer hijo que te enseñó a como ser papá.">
+                        <div class="sticker-placeholder">25 👨‍💻</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page">
+                <h2> TU FAMILIA</h2>
+                <div class="stickers-grid">
+                    <div class="sticker-slot grande" data-sticker="img/foto26.jpeg" data-name="YANET" data-bio="Tu esposa, la madre de tus hijos y la mujer que juraste amar por el resto de tu vida.">
+                        <div class="sticker-placeholder">26 ⭐</div>
+                    </div>
+                    <div class="sticker-slot" data-sticker="img/foto27.jpeg"><div class="sticker-placeholder">27</div></div>
+                    <div class="sticker-slot horizontal" data-sticker="img/foto28.jpeg"><div class="sticker-placeholder">28</div></div>
+                    <div class="sticker-slot" data-sticker="img/foto29.jpeg"><div class="sticker-placeholder">29</div></div>
+                    <div class="sticker-slot grande" data-sticker="img/foto30.jpeg"><div class="sticker-placeholder">30 🏆</div></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="controls-container">
+        <button class="nav-btn" id="prev-btn" disabled>← Anterior</button>
+        <button class="action-btn" id="open-envelope-btn">¡Pegar Figuritas! ✉</button>
+        <button class="nav-btn" id="next-btn">Siguiente →</button>
+    </div>
+
+    <div class="bio-modal" id="bio-modal">
+        <div class="bio-content">
+            <h3 id="modal-name">Nombre</h3>
+            <p id="modal-text">Biografía...</p>
+            <button class="close-bio-btn" id="close-bio-btn">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = -1;      // Índice de bloques dobles (para PC)
+        let mobilePageIndex = -1;  // Índice de páginas individuales (para Celular)
+        let hasMusicStarted = false;
+
+        const pageSets = document.querySelectorAll('.book-page-set');
+        const allPages = document.querySelectorAll('.page');
+        const albumBook = document.getElementById('album-book');
+        const albumCover = document.getElementById('album-cover');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const openEnvelopeBtn = document.getElementById('open-envelope-btn');
+
+        const bgMusic = document.getElementById('bg-music');
+        const musicToggleBtn = document.getElementById('music-toggle-btn');
+
+        const bioModal = document.getElementById('bio-modal');
+        const modalName = document.getElementById('modal-name');
+        const modalText = document.getElementById('modal-text');
+        const closeBioBtn = document.getElementById('close-bio-btn');
+
+        function isMobile() {
+            return window.innerWidth <= 768;
+        }
+
+        function playMusic() {
+            bgMusic.play().then(() => {
+                hasMusicStarted = true;
+                musicToggleBtn.textContent = '🎵';
+            }).catch(() => console.log("Audio en espera."));
+        }
+
+        function updateAlbumView() {
+            // Resetear estados
+            pageSets.forEach(set => set.classList.remove('active-set'));
+            allPages.forEach(p => p.classList.remove('mobile-active'));
+
+            const activeIndex = isMobile() ? mobilePageIndex : currentStep;
+
+            if (activeIndex === -1) {
+                albumBook.classList.add('cover-active');
+                albumCover.style.display = 'flex';
+                prevBtn.disabled = true;
+                nextBtn.disabled = false;
+            } else {
+                albumBook.classList.remove('cover-active');
+                albumCover.style.display = 'none';
+                prevBtn.disabled = false;
+
+                if (!hasMusicStarted) playMusic();
+
+                if (isMobile()) {
+                    // Celular: muestra solo UNA página con forma rectangular limpia
+                    const activePage = allPages[mobilePageIndex];
+                    if (activePage) {
+                        activePage.classList.add('mobile-active');
+                        activePage.parentElement.classList.add('active-set');
+                    }
+                    nextBtn.disabled = (mobilePageIndex === allPages.length - 1);
+                } else {
+                    // PC: muestra el par completo abierto
+                    if (pageSets[currentStep]) {
+                        pageSets[currentStep].classList.add('active-set');
+                    }
+                    nextBtn.disabled = (currentStep === pageSets.length - 1);
+                }
+            }
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (isMobile()) {
+                if (mobilePageIndex < allPages.length - 1) {
+                    mobilePageIndex++;
+                    currentStep = Math.floor(mobilePageIndex / 2);
+                    updateAlbumView();
+                }
+            } else {
+                if (currentStep < pageSets.length - 1) {
+                    currentStep++;
+                    mobilePageIndex = currentStep * 2;
+                    updateAlbumView();
+                }
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (isMobile()) {
+                if (mobilePageIndex > -1) {
+                    mobilePageIndex--;
+                    currentStep = mobilePageIndex === -1 ? -1 : Math.floor(mobilePageIndex / 2);
+                    updateAlbumView();
+                }
+            } else {
+                if (currentStep > -1) {
+                    currentStep--;
+                    mobilePageIndex = currentStep === -1 ? -1 : currentStep * 2;
+                    updateAlbumView();
+                }
+            }
+        });
+
+        openEnvelopeBtn.addEventListener('click', () => {
+            if ((isMobile() && mobilePageIndex === -1) || (!isMobile() && currentStep === -1)) return;
+
+            let slots = isMobile() 
+                ? allPages[mobilePageIndex].querySelectorAll('.sticker-slot') 
+                : pageSets[currentStep].querySelectorAll('.sticker-slot');
+
+            slots.forEach(slot => {
+                if (!slot.querySelector('.sticker-photo')) {
+                    const imgPath = slot.getAttribute('data-sticker');
+                    const imgElement = document.createElement('img');
+                    imgElement.src = imgPath;
+                    imgElement.classList.add('sticker-photo');
+                    slot.appendChild(imgElement);
+                }
+            });
+        });
+
+        document.querySelectorAll('.sticker-slot').forEach(slot => {
+            slot.addEventListener('click', () => {
+                if (slot.querySelector('.sticker-photo') && slot.hasAttribute('data-bio')) {
+                    modalName.textContent = slot.getAttribute('data-name');
+                    modalText.textContent = slot.getAttribute('data-bio');
+                    bioModal.classList.add('show');
+                }
+            });
+        });
+
+        closeBioBtn.addEventListener('click', () => bioModal.classList.remove('show'));
+        bioModal.addEventListener('click', (e) => { if (e.target === bioModal) bioModal.classList.remove('show'); });
+        musicToggleBtn.addEventListener('click', () => {
+            if (bgMusic.paused) { bgMusic.play(); musicToggleBtn.textContent = '🎵'; hasMusicStarted = true; }
+            else { bgMusic.pause(); musicToggleBtn.textContent = '🔇'; }
+        });
+
+        window.addEventListener('resize', () => {
+            if (isMobile() && mobilePageIndex === -1 && currentStep !== -1) {
+                mobilePageIndex = currentStep * 2;
+            } else if (!isMobile() && mobilePageIndex !== -1) {
+                currentStep = Math.floor(mobilePageIndex / 2);
+            }
+            updateAlbumView();
+        });
+
+        updateAlbumView();
+    </script>
+</body>
+</html>

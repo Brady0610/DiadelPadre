@@ -1,0 +1,316 @@
+/* ==========================================================================
+   1. VARIABLES GLOBALES Y CONFIGURACIÓN BASE
+   ========================================================================== */
+:root {
+    --gold: #dfb119;
+    --navy-dark: #001c47; /* Azul Marino Oficial de Alianza */
+    --navy-deep: #04123a;
+    --bg-black: #0d0d0d;
+}
+
+body {
+    background-color: var(--bg-black);
+    background-image: 
+        radial-gradient(rgba(255, 255, 255, 0.12) 15%, transparent 20%),
+        radial-gradient(rgba(255, 255, 255, 0.08) 15%, transparent 20%);
+    background-size: 12px 12px;
+    background-position: 0 0, 6px 6px;
+    box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.8);
+    font-family: 'Arial', sans-serif;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    box-sizing: border-box;
+}
+
+/* Container Principal del Álbum */
+.book-container {
+    width: 100%;
+    max-width: 950px;
+    background: #051937;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.7);
+    transition: all 0.4s ease;
+}
+
+/* Controladores cuando la portada está activa */
+.cover-active {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.cover-active + .controls-container #open-envelope-btn {
+    display: none !important;
+}
+
+/* Sistema de Páginas Dobles */
+.book-page-set {
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.book-page-set.active-set {
+    display: grid;
+}
+
+.cover-active .book-page-set.active-set {
+    grid-template-columns: 1fr !important;
+}
+
+/* ==========================================================================
+   2. PORTADA - CAMISETA DE ALIANZA LIMA (FORZADA)
+   ========================================================================== */
+.album-cover {
+    background: var(--navy-dark) !important;
+    color: white !important;
+    text-align: center;
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    height: 580px;
+    margin: 0 auto;
+    padding: 35px 20px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    
+    clip-path: polygon(
+        33% 0%, 38% 6%, 62% 6%, 67% 0%, 
+        85% 0%, 100% 18%, 86% 28%, 86% 22%, 
+        86% 100%, 14% 100%, 
+        14% 22%, 14% 28%, 0% 18%, 15% 0%
+    ) !important;
+}
+
+/* Bastones Blancos verticales de Alianza */
+.album-cover::before {
+    content: '' !important;
+    position: absolute !important;
+    top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important;
+    background-image: linear-gradient(to right, 
+        transparent 0%, transparent 20%, 
+        #ffffff 20%, #ffffff 40%, 
+        transparent 40%, transparent 60%, 
+        #ffffff 60%, #ffffff 80%, 
+        transparent 80%, transparent 100%) !important;
+    background-size: 220px 100% !important;
+    background-position: center !important;
+    z-index: 1 !important;
+    pointer-events: none !important;
+    opacity: 0.95 !important;
+}
+
+/* Textos de la Portada con protección de lectura (Borde Negro) */
+.album-cover h1 {
+    position: relative !important;
+    z-index: 2 !important;
+    font-size: 2.1rem !important; /* Tamaño responsivo anti-recortes */
+    font-weight: 900 !important;
+    letter-spacing: 1px !important;
+    line-height: 1.1 !important;
+    max-width: 88% !important;
+    word-wrap: break-word !important;
+    color: #ffffff !important;
+    text-shadow: 
+        -3px -3px 0 #000,  
+         3px -3px 0 #000,
+        -3px  3px 0 #000,
+         3px  3px 0 #000,
+         0px 5px 10px rgba(0,0,0,0.9) !important;
+}
+
+.album-cover p {
+    position: relative !important;
+    z-index: 2 !important;
+    color: #ffffff !important;
+    font-weight: bold !important;
+    font-size: 1.1rem !important;
+    max-width: 85% !important;
+    text-shadow: 
+        -2px -2px 0 #000,  
+         2px -2px 0 #000,
+        -2px  2px 0 #000,
+         2px  2px 0 #000,
+         0px 3px 5px rgba(0,0,0,0.9) !important;
+}
+
+/* Escudo Redondo (Panini Casa) */
+.album-cover .badge {
+    position: relative !important;
+    z-index: 2 !important;
+    width: 105px !important;
+    height: 105px !important;
+    background-color: var(--gold) !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-weight: bold !important;
+    color: var(--navy-dark) !important;
+    border: 4px solid #ffffff !important;
+    margin-top: 15px !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5) !important;
+}
+
+.cover-hint {
+    margin-bottom: 20px !important;
+    font-style: italic !important;
+    color: var(--gold) !important;
+}
+
+/* ==========================================================================
+   3. SECCIÓN INTERIOR DEL ÁLBUM (PÁGINAS)
+   ========================================================================== */
+.page {
+    background-color: var(--navy-dark);
+    color: white;
+    padding: 25px 15px;
+    box-sizing: border-box;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 2px solid var(--navy-deep);
+    border-radius: 8px;
+    min-height: 520px;
+}
+
+.page::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: linear-gradient(to right, 
+        transparent 0%, transparent 25%, 
+        rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.05) 50%, 
+        transparent 50%, transparent 75%, 
+        rgba(255, 255, 255, 0.05) 75%, rgba(255, 255, 255, 0.05) 100%);
+    background-size: 160px 100%;
+    background-position: center;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.page h2 {
+    position: relative;
+    z-index: 2;
+    font-size: 1.6rem;
+    margin: 0 0 20px 0;
+    text-align: center;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+    color: var(--gold);
+}
+
+.stickers-grid {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    width: 100%;
+    flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   4. CONTROL DE TAMAÑOS DE LAS FOTOS (STICKERS)
+   ========================================================================== */
+/* Formato Estándar Vertical (Default) */
+.sticker-slot {
+    width: 125px;
+    height: 165px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px dashed rgba(255, 255, 255, 0.3);
+    border-radius: 6px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Formato Horizontal */
+.sticker-slot.horizontal {
+    width: 170px !important;
+    height: 125px !important;
+}
+
+/* Formato Cuadrado Especial / Grande */
+.sticker-slot.grande {
+    width: 150px !important;
+    height: 150px !important;
+    border: 2px dashed var(--gold) !important;
+}
+
+.sticker-slot:hover {
+    transform: scale(1.04);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+}
+
+.sticker-placeholder {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: rgba(255, 255, 255, 0.2);
+}
+
+/* Ajuste Inteligente de Fotos */
+.sticker-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Recorta proporcionalmente sin estirar la imagen */
+    border-radius: 4px;
+    position: absolute;
+    top: 0; left: 0;
+}
+
+/* ==========================================================================
+   5. BOTONES Y CONTROLES
+   ========================================================================== */
+.controls-container {
+    margin-top: 25px;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 600px;
+}
+
+.nav-btn, .action-btn {
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.nav-btn {
+    background-color: #333;
+    color: white;
+}
+
+.nav-btn:disabled {
+    background-color: #1a1a1a;
+    color: #555;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.action-btn {
+    background-color: #28a745;
+    color: white;
+}
+
+.action-btn:hover {
+    background-color: #218838;
+    transform: translateY(-2px);
+}
